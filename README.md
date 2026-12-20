@@ -11,7 +11,7 @@ Part of the [bare-swift](https://github.com/bare-swift) ecosystem. Phase 17 Tran
 ## Install
 
 ```swift
-.package(url: "https://github.com/bare-swift/swift-metrics-bridge.git", from: "0.1.0")
+.package(url: "https://github.com/bare-swift/swift-metrics-bridge.git", from: "0.2.0")
 ```
 
 ```swift
