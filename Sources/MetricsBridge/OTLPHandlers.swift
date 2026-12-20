@@ -6,7 +6,6 @@ import CoreMetrics
 import DistributedTracingBridge
 import OTLPExporter
 import ServiceContextModule
-import Synchronization
 import Time
 
 /// Internal protocol every handler conforms to for uniform flush iteration.
@@ -43,7 +42,7 @@ internal final class OTLPCounter: CounterHandler, Snapshottable, @unchecked Send
     let label: String
     let attributes: [OTLP.KeyValue]
     private let nextWallInstant: @Sendable () -> Time.Instant
-    private let state: Mutex<State>
+    private let state: Lock<State>
 
     init(
         label: String,
@@ -53,7 +52,7 @@ internal final class OTLPCounter: CounterHandler, Snapshottable, @unchecked Send
         self.label = label
         self.attributes = toKeyValues(dimensions)
         self.nextWallInstant = nextWallInstant
-        self.state = Mutex(State(value: 0, exemplar: nil))
+        self.state = Lock(State(value: 0, exemplar: nil))
     }
 
     func increment(by amount: Int64) {
@@ -105,14 +104,14 @@ internal final class OTLPFloatingPointCounter: FloatingPointCounterHandler, Snap
     let label: String
     let attributes: [OTLP.KeyValue]
     private let nextWallInstant: @Sendable () -> Time.Instant
-    private let state: Mutex<State>
+    private let state: Lock<State>
 
     init(label: String, dimensions: [(String, String)],
          nextWallInstant: @escaping @Sendable () -> Time.Instant) {
         self.label = label
         self.attributes = toKeyValues(dimensions)
         self.nextWallInstant = nextWallInstant
-        self.state = Mutex(State(value: 0, exemplar: nil))
+        self.state = Lock(State(value: 0, exemplar: nil))
     }
 
     func increment(by amount: Double) {
@@ -167,7 +166,7 @@ internal final class OTLPHistogramRecorder: RecorderHandler, Snapshottable, @unc
     let attributes: [OTLP.KeyValue]
     let buckets: [Double]
     private let nextWallInstant: @Sendable () -> Time.Instant
-    private let state: Mutex<State>
+    private let state: Lock<State>
 
     init(label: String, dimensions: [(String, String)],
          buckets: [Double],
@@ -176,7 +175,7 @@ internal final class OTLPHistogramRecorder: RecorderHandler, Snapshottable, @unc
         self.attributes = toKeyValues(dimensions)
         self.buckets = buckets
         self.nextWallInstant = nextWallInstant
-        self.state = Mutex(State(
+        self.state = Lock(State(
             bucketCounts: Array(repeating: 0, count: buckets.count + 1),
             sum: 0,
             count: 0,
@@ -236,14 +235,14 @@ internal final class OTLPGaugeRecorder: RecorderHandler, Snapshottable, @uncheck
     let label: String
     let attributes: [OTLP.KeyValue]
     private let nextWallInstant: @Sendable () -> Time.Instant
-    private let state: Mutex<State>
+    private let state: Lock<State>
 
     init(label: String, dimensions: [(String, String)],
          nextWallInstant: @escaping @Sendable () -> Time.Instant) {
         self.label = label
         self.attributes = toKeyValues(dimensions)
         self.nextWallInstant = nextWallInstant
-        self.state = Mutex(State(value: 0, exemplar: nil))
+        self.state = Lock(State(value: 0, exemplar: nil))
     }
 
     func record(_ value: Int64) { observe(Double(value)) }
@@ -290,7 +289,7 @@ internal final class OTLPTimer: TimerHandler, Snapshottable, @unchecked Sendable
     let attributes: [OTLP.KeyValue]
     let buckets: [Double]
     private let nextWallInstant: @Sendable () -> Time.Instant
-    private let state: Mutex<State>
+    private let state: Lock<State>
 
     init(label: String, dimensions: [(String, String)],
          buckets: [Double],
@@ -299,7 +298,7 @@ internal final class OTLPTimer: TimerHandler, Snapshottable, @unchecked Sendable
         self.attributes = toKeyValues(dimensions)
         self.buckets = buckets
         self.nextWallInstant = nextWallInstant
-        self.state = Mutex(State(
+        self.state = Lock(State(
             bucketCounts: Array(repeating: 0, count: buckets.count + 1),
             sum: 0,
             count: 0,
@@ -358,14 +357,14 @@ internal final class OTLPMeter: MeterHandler, Snapshottable, @unchecked Sendable
     let label: String
     let attributes: [OTLP.KeyValue]
     private let nextWallInstant: @Sendable () -> Time.Instant
-    private let state: Mutex<State>
+    private let state: Lock<State>
 
     init(label: String, dimensions: [(String, String)],
          nextWallInstant: @escaping @Sendable () -> Time.Instant) {
         self.label = label
         self.attributes = toKeyValues(dimensions)
         self.nextWallInstant = nextWallInstant
-        self.state = Mutex(State(value: 0, exemplar: nil))
+        self.state = Lock(State(value: 0, exemplar: nil))
     }
 
     func set(_ value: Int64) { setValue(Double(value)) }

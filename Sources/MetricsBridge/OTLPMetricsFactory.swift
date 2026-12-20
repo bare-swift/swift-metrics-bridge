@@ -4,7 +4,6 @@
 import Bytes
 import CoreMetrics
 import OTLPExporter
-import Synchronization
 import Time
 
 /// Apple swift-metrics `MetricsFactory` that routes measurements into an
@@ -20,7 +19,7 @@ public final class OTLPMetricsFactory: MetricsFactory, @unchecked Sendable {
     let scope: OTLP.InstrumentationScope
     let configuration: Configuration
     private let nextWallInstant: @Sendable () -> Time.Instant
-    private let registry: Mutex<[ObjectIdentifier: any Snapshottable]>
+    private let registry: Lock<[ObjectIdentifier: any Snapshottable]>
 
     public init(
         resource: OTLP.Resource = OTLP.Resource(),
@@ -32,7 +31,7 @@ public final class OTLPMetricsFactory: MetricsFactory, @unchecked Sendable {
         self.scope = scope
         self.configuration = configuration
         self.nextWallInstant = nextWallInstant
-        self.registry = Mutex([:])
+        self.registry = Lock([:])
     }
 
     // MARK: - MetricsFactory protocol
